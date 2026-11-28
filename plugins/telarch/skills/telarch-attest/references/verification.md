@@ -8,7 +8,7 @@
 
 ## Limits of the check
 
-- The server keeps no copy of any chain. It cannot tell whether events were removed from the end; compare `head_hash` with a value stored elsewhere.
+- The server keeps no copy of any chain. On its own it cannot tell whether events were removed from the end. Pass a head and a count stored elsewhere as `expected_head_hash` and `expected_total_events`: if the chain checks out but ends elsewhere, `valid` is false, `error_detail` says so and `end_check` holds the comparison. The end is compared only on a chain that checks out (`end_check.checked`).
 - A chain that does not start at genesis is reported with `starts_at_genesis: false`.
 - At most 4096 events per call.
 

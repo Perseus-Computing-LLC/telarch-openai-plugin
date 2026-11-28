@@ -38,6 +38,7 @@ HARNESS = r"""
     banner: document.getElementById('argus-banner').textContent,
     banner_class: document.getElementById('argus-banner').className,
     head: document.getElementById('argus-head').textContent,
+    head_label: document.getElementById('argus-head-label').textContent,
     events: document.getElementById('argus-events').children.map(c => c.innerHTML),
     harpe: document.getElementById('harpe-items').children.map(c => c.innerHTML),
     harpe_summary: document.getElementById('harpe-summary').textContent,

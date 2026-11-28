@@ -42,6 +42,7 @@ The codes do not change between versions; a code is the error name its sentence 
 | `UnsafeInteger` | a payload holds an integer beyond 2**53 - 1 | the number |
 | `PayloadTooDeep`, `UnsupportedPayload` | a payload is nested too deeply, or holds a value JSON cannot carry | the value |
 | `PrevHashFormat` | `prev_hash` is not 64 lowercase hex characters or `GENESIS` | `prev_hash` |
+| `ExpectedHeadHashFormat` | `expected_head_hash` (argus_audit_verify) is not 64 lowercase hex characters | `expected_head_hash` |
 | `SequenceRequired` | a chain continued from a `prev_hash` has no `sequence` on its first event | `events[0].sequence` |
 | `SequenceOrder` | a `sequence` does not follow the one before it | that `sequence` |
 | `DuplicateItemId` | two items share an id | the second `id` |

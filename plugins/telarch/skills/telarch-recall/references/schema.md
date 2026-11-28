@@ -6,7 +6,7 @@
 - `content` (required): the text.
 - `category`: taxonomy label; `decision` when left out.
 - `epistemic_state`: `candidate`, `verified`, `disputed` or `revoked`; `candidate` when left out.
-- `supersedes_key`: the key of the record this one replaces. It applies to every record with that key. A key that names no record of the call is allowed and comes back in `unresolved_supersedes`. Records that supersede each other in a loop are refused (`SupersessionLoopError`), because none of them could be active.
+- `supersedes_key`: the key of the record this one replaces. It applies to every record with that key. A key that names no record of the call is allowed and comes back in `unresolved_supersedes`. A record that is not verified cannot replace a verified one: both stay active, and the attempt is reported in `blocked_supersessions`, as `contests` / `contested_by` on the two records and on their envelope lines. Records that supersede each other in a loop are refused (`SupersessionLoopError`), because none of them could be active.
 
 Any other field is refused.
 
