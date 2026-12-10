@@ -6,7 +6,9 @@ Each limit is a named entry of TELARCH_LIMITS and the refusal names it. Nothing 
 """
 from __future__ import annotations
 
+import hashlib
 import json
+from pathlib import Path
 
 from telarch_testlib import edge_http, edge_rpc_many, node
 
@@ -136,3 +138,25 @@ def test_the_inspector_frame_in_chatgpt_may_call_the_endpoint_it_is_told_to_conn
     ])
     assert served["status"] == 200 and served["headers"]["access-control-allow-origin"] == frame
     assert lookalike["status"] == 403 and "access-control-allow-origin" not in lookalike["headers"]
+
+
+def test_the_inspector_frame_after_chatgpt_s_origin_change_may_call_the_endpoint_too():
+    """From 2026-12-15 ChatGPT names the widget frame after the MCP server URL the app is registered with:
+    mcp-endpoint-<first 32 hex of SHA-256 of that exact URL>.web-sandbox.oaiusercontent.com. Both that origin and the
+    one named after the widget domain are admitted while the migration runs."""
+    manifest = json.loads((Path(__file__).resolve().parents[1] / "plugins/telarch/mcp.json").read_text())
+    url = manifest["mcpServers"]["telarch"]["url"]
+    assert url == "https://telarch.ai/mcp"
+    generated = "https://mcp-endpoint-" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:32] + ".web-sandbox.oaiusercontent.com"
+    # The example from OpenAI's migration guide, so the derivation itself is checked.
+    assert hashlib.sha256(b"https://example.com/mcp").hexdigest()[:32] == "c3d80a4ed901ee05b21755a88273b4a4"
+    old = "https://telarch-ai.web-sandbox.oaiusercontent.com"
+    other = "https://mcp-endpoint-" + hashlib.sha256(b"https://telarch.ai/mcp/").hexdigest()[:32] + ".web-sandbox.oaiusercontent.com"
+    new_served, old_served, other_refused = edge_http([
+        {"headers": dict(JSON_HEADERS, origin=generated), "body": json.dumps(PING)},
+        {"headers": dict(JSON_HEADERS, origin=old), "body": json.dumps(PING)},
+        {"headers": dict(JSON_HEADERS, origin=other), "body": json.dumps(PING)},
+    ])
+    assert new_served["status"] == 200 and new_served["headers"]["access-control-allow-origin"] == generated
+    assert old_served["status"] == 200 and old_served["headers"]["access-control-allow-origin"] == old
+    assert other_refused["status"] == 403 and "access-control-allow-origin" not in other_refused["headers"]

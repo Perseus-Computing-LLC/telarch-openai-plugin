@@ -111,9 +111,14 @@ def test_tamper_button_changes_one_payload_and_the_verifier_reports_where():
     after = run(["btn-tamper"], sealed)[1]
     assert [c["name"] for c in after["calls"]] == ["argus_audit_verify"]
     sent = after["calls"][0]["args"]["events"]
-    assert sent[1]["payload"]["savings_bp"] == 9999 and sent[1]["event_hash"] == sealed["argus"]["events"][1]["event_hash"]
+    original = sealed["argus"]["events"][1]["payload"]
+    # The first whole number of the payload goes up by 1; no field is added (issue 25).
+    first = next(k for k, v in original.items() if isinstance(v, int) and not isinstance(v, bool))
+    assert sent[1]["payload"] == {**original, first: original[first] + 1}
+    assert sent[1]["event_hash"] == sealed["argus"]["events"][1]["event_hash"]
     assert sent[0] == sealed["argus"]["events"][0] and sent[2] == sealed["argus"]["events"][2]
     assert after["banner"].startswith("CHAIN BROKEN AT SEQ #2: ") and "err" in after["banner_class"]
+    assert after["banner"].endswith(f"(Tamper test: changed payload.{first} of seq #2 from {original[first]} to {original[first] + 1}.)")
     marks = [re.search(r'<span class="badge [a-z]*">([A-Z ]+)</span>$', row).group(1) for row in after["events"]]
     assert marks == ["VERIFIED", "BROKEN HERE", "NOT CHECKED"]
 

@@ -220,15 +220,28 @@ def test_the_page_shows_a_changed_chain_as_broken_and_verify_does_not_clear_it(c
 def test_tamper_on_the_caller_s_chain_is_reported_and_verify_restores_it(chain):
     steps = run(["btn-tamper", "btn-verify"], opened({"events": chain}))
     assert steps[1]["banner"].startswith("CHAIN BROKEN AT SEQ #2: ")
-    assert steps[1]["calls"][0]["args"]["events"][1]["payload"] == {"build": 41, "ok": True, "savings_bp": 9999}
+    # The boolean the event already has is flipped; nothing from the demonstration data is added (issue 25).
+    assert steps[1]["calls"][0]["args"]["events"][1]["payload"] == {"build": 41, "ok": False}
+    assert steps[1]["banner"].endswith("(Tamper test: changed payload.ok of seq #2 from true to false.)")
     assert steps[2]["banner"].startswith("CHAIN VALID: 2/2 events verified")
+    assert "Tamper test" not in steps[2]["banner"]
 
 
-def test_tamper_changes_a_payload_that_already_holds_the_tamper_value():
-    sealed = structured("argus_audit_seal", {"events": [{"event_type": "a", "actor": "x", "payload": {}}, {"event_type": "b", "actor": "x", "payload": {"savings_bp": 9999}}]})
+@pytest.mark.parametrize("payload, changed, note", [
+    ({"note": "signed off", "approved": True, "count": 3}, {"note": "signed off", "approved": False, "count": 3}, "changed payload.approved of seq #2 from true to false"),
+    ({"note": "signed off", "meta": {"ok": True}, "count": 3}, {"note": "signed off", "meta": {"ok": True}, "count": 4}, "changed payload.count of seq #2 from 3 to 4"),
+    ({"note": "signed off", "tags": ["a"], "meta": {"n": 1}}, {"note": "signed off", "tags": ["a"], "meta": {"n": 1}, "tampered": True}, "changed payload.tampered of seq #2 from (absent) to true"),
+    ({}, {"tampered": True}, "changed payload.tampered of seq #2 from (absent) to true"),
+    ({"tampered": True}, {"tampered": False}, "changed payload.tampered of seq #2 from true to false"),
+])
+def test_tamper_changes_a_field_the_payload_already_has(payload, changed, note):
+    """Issue 25: the tamper button no longer adds the demonstration field savings_bp to a real chain."""
+    sealed = structured("argus_audit_seal", {"events": [{"event_type": "a", "actor": "x", "payload": {}}, {"event_type": "b", "actor": "x", "payload": payload}]})
     after = run(["btn-tamper"], opened({"events": sealed["events"]}))[1]
-    assert after["calls"][0]["args"]["events"][1]["payload"] == {"savings_bp": 9998}
-    assert after["banner"].startswith("CHAIN BROKEN AT SEQ #2: ")
+    sent = after["calls"][0]["args"]["events"]
+    assert sent[1]["payload"] == changed and sent[0] == sealed["events"][0]
+    assert after["banner"].startswith("CHAIN BROKEN AT SEQ #2: ") and after["banner"].endswith(f"(Tamper test: {note}.)")
+    assert "savings_bp" not in json.dumps(sent)
 
 
 def test_recall_on_the_caller_s_records_sends_those_records():
