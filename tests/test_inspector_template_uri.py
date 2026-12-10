@@ -31,7 +31,7 @@ def test_the_template_uri_carries_the_release():
 
 def test_every_earlier_uri_still_reads_and_returns_the_current_page():
     current = rpc("resources/read", {"uri": f"ui://telarch/inspector-{server_version()}.html"})["result"]["contents"][0]
-    for old in ("ui://telarch/inspector-v1.html", "ui://telarch/inspector-0.3.2.html", "ui://telarch/inspector-0.3.1.html"):
+    for old in ("ui://telarch/inspector-v1.html", "ui://telarch/inspector-0.3.3.html", "ui://telarch/inspector-0.3.2.html", "ui://telarch/inspector-0.3.1.html"):
         page = rpc("resources/read", {"uri": old})["result"]["contents"][0]
         assert page["uri"] == old
         assert page["text"] == current["text"] and page["mimeType"] == current["mimeType"] and page["_meta"] == current["_meta"]

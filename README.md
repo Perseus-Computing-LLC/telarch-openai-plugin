@@ -2,7 +2,7 @@
 
 Official **ChatGPT** and **Codex** plugin repository for [**Telarch**](https://telarch.ai) by [**Perseus Computing LLC**](https://perseuscomputing.com) (MIT License).
 
-The hosted plugin is in the plugin directory that ChatGPT and Codex share: **[Telarch in the ChatGPT plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6aea976fdfb08191bda018482c7bc72e)**. The directory lists version 0.3.0 of the plugin package (listing text and skills), and the server it calls, `https://telarch.ai/mcp`, runs the 0.3.3 code in this repository. The tool descriptions ChatGPT checks calls against are a copy that OpenAI scans from the server. The scan of about 2026-11-23 holds the 0.3.0 descriptions, so the inspector's `items`, `records` and `events` arguments, `prev_hash` and undated audit chains all work in ChatGPT ([issue 7](https://github.com/Perseus-Computing-LLC/telarch-openai-plugin/issues/7), closed 2026-11-25). The description changes of 0.3.1 (how an item's size is counted, how to pack without reserves) and 0.3.2 (memory conflicts reported in `blocked_supersessions`; `argus_audit_verify`'s new `expected_head_hash` and `expected_total_events` arguments) reach ChatGPT at the next scan. Result fields and the inspector page come from the server at call time and are live as soon as they are deployed. Until that scan, ChatGPT's argument check rejects the two new `argus_audit_verify` arguments. Clients that read the tool list from the server (Codex, or any MCP client pointed at the endpoint) get the current descriptions.
+The hosted plugin is in the plugin directory that ChatGPT and Codex share: **[Telarch in the ChatGPT plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6aea976fdfb08191bda018482c7bc72e)**. The directory holds version 0.3.3 of the plugin package (listing text and skills), published on 2026-11-28 together with a new scan of the tools, and the server it calls, `https://telarch.ai/mcp`, runs the 0.3.4 code in this repository. The tool descriptions ChatGPT checks calls against are a copy that OpenAI scans from the server; 0.3.4 changes no tool description or input schema, so that scan is current. Result fields and the inspector page come from the server at call time and are live as soon as they are deployed. The 0.3.4 package adds one skill change (where the recall skill says a blocked memory conflict is reported) and reaches ChatGPT when it is published in the directory. Clients that read the tool list from the server (Codex, or any MCP client pointed at the endpoint) get the current descriptions.
 
 Telarch is three open-source libraries, in Rust and Python, that control what an AI agent reads and remembers and prove what it did:
 - **Harpe** chooses what goes into each model call under a token budget, the same way every time; pinned items always stay. Median call time: 30.88 µs for 200 items with a 1,500-token budget.
@@ -61,7 +61,7 @@ codex plugin add app-6a5586fe76788191a23b6b2c873a44a6@perseus-telarch-plugins
 `telarch-local` needs Python 3.11 or later with the three libraries installed. These are the versions the server is tested with (`kibisis` brings its SQLCipher module, `sqlcipher3`, as a dependency):
 
 ```bash
-pip install kibisis==0.1.0a17 harpe==0.1.0a13 argus-ledger==0.1.0a9
+pip install kibisis==0.1.0a22 harpe==0.1.0a15 argus-ledger==0.1.0a14
 ```
 
 ### Install from the Plugin Directory (ChatGPT and Codex)
@@ -92,7 +92,7 @@ In `harpe_synthesize_context`, `priority` runs from 0 to 100 and a lower number 
 ## Tests
 
 ```bash
-pip install pytest jsonschema kibisis==0.1.0a17 harpe==0.1.0a13 argus-ledger==0.1.0a9
+pip install pytest jsonschema kibisis==0.1.0a22 harpe==0.1.0a15 argus-ledger==0.1.0a14
 python -m pytest -q tests
 ```
 

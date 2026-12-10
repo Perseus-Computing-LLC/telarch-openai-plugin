@@ -21,7 +21,7 @@ HOSTED_SKILLS = ROOT / "plugins" / "telarch" / "skills"
 LOCAL_SKILLS = ROOT / "plugins" / "telarch-local" / "skills"
 README = ROOT / "README.md"
 TOOL_RE = re.compile(r"`((?:kibisis|harpe|argus|telarch)_[a-z_]+)`")
-PINNED = "kibisis==0.1.0a17 harpe==0.1.0a13 argus-ledger==0.1.0a9"
+PINNED = "kibisis==0.1.0a22 harpe==0.1.0a15 argus-ledger==0.1.0a14"
 
 
 def _example_calls(skill_dir: Path) -> list:
